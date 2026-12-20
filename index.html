@@ -1,0 +1,554 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KharchaDekho</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#eef3ff;font-family:'DM Sans',sans-serif}
+.app{display:flex;min-height:100vh}
+.sidebar{width:220px;background:#0b1220;border-right:1px solid #202c40;padding:28px 18px;display:flex;flex-direction:column;flex-shrink:0}
+.logo{font-size:21px;font-weight:700;margin:5px 0 55px}
+.logo span{color:#55a0ff}
+.tagline{font-size:11px;color:#8998b0;margin-top:5px;letter-spacing:.3px}
+.nav{display:block;width:100%;text-align:left;padding:13px;border-radius:10px;color:#9eabc0;margin-bottom:10px;background:none;border:0;font-size:14px}
+.nav.active{background:#153b75;color:white}
+.side-note{margin-top:auto;background:#111d32;padding:18px;border-radius:14px;color:#aab8cf;font-size:13px}
+.profile{border-top:1px solid #202c40;margin-top:25px;padding-top:20px}
+.main{flex:1;padding:38px;max-width:1500px;margin:auto;width:100%}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+h1{font-size:29px;margin:0}
+.sub{color:#8998b0;font-size:13px;margin-top:8px}
+.blue{color:#55a0ff}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:20px}
+.card,.panel{background:#111a2a;border:1px solid #202c40;border-radius:16px;padding:20px}
+.card-label{font-size:13px;color:#aab8cf}
+.amount{font-size:25px;font-weight:700;margin-top:15px}
+.amount-line{display:flex;align-items:center;gap:10px}
+.small{font-size:11px;color:#8492a8;margin-top:7px}
+.eye-btn{background:none;border:0;color:#8492a8;padding:5px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.eye-btn:hover{color:#55a0ff}
+.eye-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.name-edit{background:none;border:0;color:#8492a8;cursor:pointer;font-size:17px;margin-left:5px;padding:3px}
+.name-edit:hover{color:#55a0ff}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:18px}
+h2{font-size:17px;margin:0}
+.muted{font-size:12px;color:#8492a8;margin-top:6px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+input,select{background:#0b1423;border:1px solid #293750;color:white;border-radius:9px;padding:10px;font-family:inherit;min-width:0}
+.content{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;align-items:start}
+.row{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #202c40;padding:14px 0;gap:12px}
+.row-info{display:flex;align-items:center;gap:12px}
+.icon{background:#192d4b;padding:11px;border-radius:11px;color:#79b4ff}
+.green{color:#20c997}.red{color:#ff6680}
+.transaction-name{font-size:13px;font-weight:600}
+.transaction-meta{font-size:11px;color:#8492a8;margin-top:5px}
+button{cursor:pointer;font-family:inherit}
+.add-panel form{display:grid;gap:9px;margin-top:18px}
+label{font-size:12px;color:#aab8cf}
+form input,form select{width:100%}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.switch button{padding:11px;border-radius:9px;background:#0b1423;color:#aab8cf;border:1px solid #293750}
+.switch button.selected{background:#194b91;color:white;border-color:#3985ff}
+.primary{background:#2878ed;color:white;border:0;border-radius:10px;padding:13px;font-weight:600;margin-top:8px}
+.delete{background:none;color:#8492a8;border:0;font-size:11px;margin-top:5px}
+.empty{text-align:center;color:#8492a8;padding:30px 5px;font-size:13px}
+#customDates{display:flex;gap:7px;align-items:center}
+footer{text-align:center;color:#66758d;font-size:11px;padding:25px}
+[hidden]{display:none!important}
+.goal-track{height:9px;background:#202c40;border-radius:20px;overflow:hidden;margin:15px 0}
+.goal-progress{height:100%;background:#2878ed;border-radius:20px;width:0%;transition:width .3s}
+.savings-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin:20px 0}
+.savings-value{font-size:23px;font-weight:700;margin-top:12px}
+.savings-form{display:grid;gap:10px;margin-top:18px}
+.savings-form button{width:100%}
+.page{display:none}
+.page.active{display:block}
+.name-modal{display:flex;gap:8px;align-items:center;margin-top:10px}
+.name-modal input{max-width:220px}
+.name-modal button{background:#2878ed;color:white;border:0;border-radius:9px;padding:10px 14px}
+
+@media(max-width:1000px){
+.cards{grid-template-columns:repeat(2,1fr)}
+.content{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+.app{display:block}
+.sidebar{width:100%;padding:15px}
+.logo{margin:0 0 15px}
+.side-note,.profile{display:none}
+.nav{display:inline-block;width:auto;padding:9px;margin:0 4px 0 0}
+.main{padding:22px 14px}
+.header{display:block}
+.header h1{font-size:24px}
+.cards{gap:9px}
+.card{padding:14px}
+.amount{font-size:20px}
+.toolbar{align-items:flex-start;flex-direction:column}
+.panel{padding:15px}
+.savings-stats{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+ <div class="logo">
+  Kharcha<span>Dekho</span>
+  <div class="tagline">Har Kharche Ki Khabar!!</div>
+ </div>
+
+ <button class="nav active" id="dashboardNav" onclick="showPage('dashboard')">▦ &nbsp; Dashboard</button>
+ <button class="nav" id="savingsNav" onclick="showPage('savings')">◈ &nbsp; Savings</button>
+
+ <div class="side-note">✦<br><br>Track Smart.<br><b>Save More.</b></div>
+ <div class="profile">◉ &nbsp; <span id="profileName">Dev</span><br><small>Personal account</small></div>
+</aside>
+
+<main class="main">
+
+<div class="page active" id="dashboardPage">
+
+ <div class="header">
+  <div>
+   <h1><span id="greeting">Good Evening,</span> <span class="blue" id="userName">Dev</span>! 👋
+    <button class="name-edit" onclick="editName()" title="Edit name">✎</button>
+   </h1>
+   <div class="sub">Let's track your expenses today.</div>
+   <div class="name-modal" id="nameEditor" hidden>
+    <input id="nameInput" type="text" maxlength="25" placeholder="Enter your name">
+    <button onclick="saveName()">Save</button>
+    <button onclick="cancelName()" style="background:#293750">Cancel</button>
+   </div>
+  </div>
+  <div class="sub" id="today"></div>
+ </div>
+
+ <section class="cards">
+  <div class="card">
+   <div class="card-label">Current Balance</div>
+   <div class="amount-line">
+    <div class="amount" id="balance">₹0</div>
+    <button class="eye-btn" id="balanceEye" onclick="toggleAmount('balance')" title="Hide/show balance"></button>
+   </div>
+   <div class="small">Lifetime balance</div>
+  </div>
+
+  <div class="card">
+   <div class="card-label">Monthly Income</div>
+   <div class="amount-line">
+    <div class="amount green" id="income">₹0</div>
+    <button class="eye-btn" id="incomeEye" onclick="toggleAmount('income')" title="Hide/show income"></button>
+   </div>
+   <div class="small" id="incomePeriod">This month</div>
+  </div>
+
+  <div class="card">
+   <div class="card-label">Monthly Expenses</div>
+   <div class="amount-line">
+    <div class="amount red" id="expense">₹0</div>
+    <button class="eye-btn" id="expenseEye" onclick="toggleAmount('expense')" title="Hide/show expenses"></button>
+   </div>
+   <div class="small" id="expensePeriod">This month</div>
+  </div>
+ </section>
+
+ <section class="panel toolbar">
+  <div>
+   <h2>Expense Overview</h2>
+   <div class="muted">Your spending at a glance</div>
+  </div>
+  <div class="filters">
+   <select id="mode">
+    <option value="month">Monthly</option>
+    <option value="year">Yearly</option>
+    <option value="custom">Custom Dates</option>
+   </select>
+   <select id="month"></select>
+   <select id="year"></select>
+   <div id="customDates" hidden>
+    <input type="date" id="start">
+    <input type="date" id="end">
+   </div>
+  </div>
+ </section>
+
+ <section class="content">
+  <div class="panel" id="transactionPanel">
+   <h2>Recent Transactions</h2>
+   <div class="muted" id="periodText">This month</div>
+   <div id="transactions" style="margin-top:15px"></div>
+   <button id="showAll" class="primary" style="width:100%">Show All</button>
+  </div>
+
+  <div class="panel add-panel">
+   <h2>Add Transaction</h2>
+   <div class="muted">Record your income or expense</div>
+   <form id="form">
+    <div class="switch">
+     <button type="button" id="expenseBtn" class="selected">Expense</button>
+     <button type="button" id="incomeBtn">Income</button>
+    </div>
+    <label>Transaction Name</label>
+    <input id="title" placeholder="e.g. Food, Shopping, Salary" required maxlength="45">
+    <label>Amount (₹)</label>
+    <input id="amount" type="number" min="0.01" step="0.01" placeholder="Enter amount" required>
+    <label>Category</label>
+    <select id="category"></select>
+    <label>Date</label>
+    <input id="date" type="date" required>
+    <button class="primary" type="submit">+ Add Transaction</button>
+    <div class="muted" id="message"></div>
+   </form>
+  </div>
+ </section>
+</div>
+
+<div class="page" id="savingsPage">
+ <div class="header">
+  <div>
+   <h1>My <span class="blue">Savings</span> ◈</h1>
+   <div class="sub">Build your savings, one step at a time.</div>
+  </div>
+  <div class="sub" id="savingsToday"></div>
+ </div>
+
+ <div class="savings-stats">
+  <div class="card">
+   <div class="card-label">Total Savings</div>
+   <div class="savings-value green" id="totalSavings">₹0</div>
+  </div>
+  <div class="card">
+   <div class="card-label">Savings Goal</div>
+   <div class="savings-value blue" id="goalDisplay">₹0</div>
+  </div>
+ </div>
+
+ <div class="panel" style="margin-bottom:18px">
+  <h2>Savings Goal</h2>
+  <div class="muted">Set a target and track your progress.</div>
+  <div class="goal-track"><div class="goal-progress" id="goalBar"></div></div>
+  <div class="muted" id="goalText">Set your savings goal to get started.</div>
+  <form id="goalForm" class="savings-form">
+   <label>Your savings target (₹)</label>
+   <input type="number" id="goalAmount" min="1" step="0.01" placeholder="e.g. 50000" required>
+   <button class="primary" type="submit">Update Goal</button>
+  </form>
+ </div>
+
+ <div class="content">
+  <div class="panel">
+   <h2>Savings History</h2>
+   <div class="muted">Your deposits and withdrawals</div>
+   <div id="savingsHistory" style="margin-top:15px"></div>
+  </div>
+  <div class="panel add-panel">
+   <h2>Manage Savings</h2>
+   <div class="muted">Add money to savings or withdraw it.</div>
+   <form id="savingsForm" class="savings-form">
+    <div class="switch">
+     <button type="button" id="depositBtn" class="selected">Deposit</button>
+     <button type="button" id="withdrawBtn">Withdraw</button>
+    </div>
+    <label>Description</label>
+    <input id="savingsTitle" placeholder="e.g. Monthly savings" maxlength="45" required>
+    <label>Amount (₹)</label>
+    <input id="savingsAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount" required>
+    <label>Date</label>
+    <input id="savingsDate" type="date" required>
+    <button class="primary" type="submit">Save Transaction</button>
+    <div class="muted" id="savingsMessage"></div>
+   </form>
+  </div>
+ </div>
+</div>
+
+<footer>KharchaDekho · Har Kharche Ki Khabar!!</footer>
+</main>
+</div>
+
+<script>
+const KEY="kharchaDekhoData";
+const SAVINGS_KEY="kharchaDekhoSavings";
+const GOAL_KEY="kharchaDekhoSavingsGoal";
+const NAME_KEY="kharchaDekhoUserName";
+
+let data=JSON.parse(localStorage.getItem(KEY)||"[]");
+let savings=JSON.parse(localStorage.getItem(SAVINGS_KEY)||"[]");
+let savingsGoal=Number(localStorage.getItem(GOAL_KEY)||0);
+let userName=localStorage.getItem(NAME_KEY)||"Dev";
+let type="expense";
+let savingsType="deposit";
+let showAll=false;
+
+const hiddenAmounts={balance:false,income:false,expense:false};
+const $=id=>document.getElementById(id);
+const now=new Date();
+const today=localDate(now);
+
+const incomeCategories=["Salary","Pocket Money","Bas Mil Gaye","Working Capital"];
+const expenseCategories=["Food","Travel","Shopping","Bills","Education","Entertainment","Health","Other"];
+
+const eyeOpen=`<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const eyeClosed=`<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A11 11 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-3 3.8"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.4 0 2.7-.3 3.8-.8"/></svg>`;
+
+function localDate(d){
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function saveSavings(){
+ localStorage.setItem(SAVINGS_KEY,JSON.stringify(savings));
+ localStorage.setItem(GOAL_KEY,String(savingsGoal));
+}
+function money(n){
+ return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(n);
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+// NAME FEATURE
+function updateNameDisplay(){
+ $("userName").textContent=userName;
+ $("profileName").textContent=userName;
+}
+function editName(){
+ $("nameInput").value=userName;
+ $("nameEditor").hidden=false;
+ $("nameInput").focus();
+}
+function saveName(){
+ const newName=$("nameInput").value.trim();
+ if(!newName){alert("Please enter your name.");return}
+ userName=newName.slice(0,25);
+ localStorage.setItem(NAME_KEY,userName);
+ updateNameDisplay();
+ $("nameEditor").hidden=true;
+}
+function cancelName(){$("nameEditor").hidden=true}
+$("nameInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")saveName();
+ if(e.key==="Escape")cancelName();
+});
+
+// GREETING
+function updateGreeting(){
+ const hour=new Date().getHours();
+ $("greeting").textContent=hour<12?"Good Morning,":hour<17?"Good Afternoon,":"Good Evening,";
+}
+
+// PAGE NAVIGATION
+function showPage(page){
+ $("dashboardPage").classList.toggle("active",page==="dashboard");
+ $("savingsPage").classList.toggle("active",page==="savings");
+ $("dashboardNav").classList.toggle("active",page==="dashboard");
+ $("savingsNav").classList.toggle("active",page==="savings");
+ if(page==="savings")renderSavings();
+}
+
+// INDEPENDENT EYE BUTTONS
+function toggleAmount(id){
+ hiddenAmounts[id]=!hiddenAmounts[id];
+ render();
+}
+
+// CATEGORY SELECTION
+function updateCategories(){
+ const categories=type==="income"?incomeCategories:expenseCategories;
+ $("category").innerHTML=categories.map(c=>`<option value="${c}">${c}</option>`).join("");
+}
+
+// DATE FORMAT DD/MM/YYYY
+function formatDate(d){
+ return d.toLocaleDateString("en-IN",{
+  day:"2-digit",
+  month:"2-digit",
+  year:"numeric"
+ });
+}
+$("today").textContent=formatDate(now);
+$("savingsToday").textContent=formatDate(now);
+$("date").value=today;
+$("savingsDate").value=today;
+
+const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+$("month").innerHTML=months.map((m,i)=>`<option value="${i}">${m}</option>`).join("");
+$("month").value=now.getMonth();
+
+function fillYears(){
+ let years=new Set([now.getFullYear()]);
+ data.forEach(t=>years.add(Number(t.date.slice(0,4))));
+ for(let y=now.getFullYear()-5;y<=now.getFullYear()+1;y++)years.add(y);
+ $("year").innerHTML=[...years].sort((a,b)=>b-a).map(y=>`<option value="${y}">${y}</option>`).join("");
+ $("year").value=now.getFullYear();
+}
+fillYears();
+
+function selectedData(){
+ const mode=$("mode").value,m=Number($("month").value),y=Number($("year").value);
+ return data.filter(t=>{
+  if(mode==="month"){
+   const d=new Date(t.date+"T00:00:00");
+   return d.getMonth()===m&&d.getFullYear()===y;
+  }
+  if(mode==="year")return Number(t.date.slice(0,4))===y;
+  return $("start").value&&$("end").value&&$("start").value<=$("end").value&&t.date>=$("start").value&&t.date<=$("end").value;
+ }).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+}
+function periodLabel(){
+ if($("mode").value==="month")return months[Number($("month").value)]+" "+$("year").value;
+ if($("mode").value==="year")return "Year "+$("year").value;
+ return ($("start").value||"—")+" to "+($("end").value||"—");
+}
+
+function render(){
+ const list=selectedData();
+ const sum=arr=>arr.reduce((s,t)=>s+Number(t.amount),0);
+ const inc=sum(list.filter(t=>t.type==="income"));
+ const exp=sum(list.filter(t=>t.type==="expense"));
+ const lifetimeIncome=sum(data.filter(t=>t.type==="income"));
+ const lifetimeExpense=sum(data.filter(t=>t.type==="expense"));
+
+ const values={
+  balance:money(lifetimeIncome-lifetimeExpense),
+  income:money(inc),
+  expense:money(exp)
+ };
+ Object.keys(values).forEach(id=>{
+  $(id).textContent=hiddenAmounts[id]?"••••••":values[id];
+  $(id+"Eye").innerHTML=hiddenAmounts[id]?eyeClosed:eyeOpen;
+ });
+
+ $("incomePeriod").textContent=periodLabel();
+ $("expensePeriod").textContent=periodLabel();
+ $("periodText").textContent=periodLabel();
+
+ const visible=showAll?list:list.slice(0,5);
+ if(!visible.length){
+  $("transactions").innerHTML='<div class="empty">No transactions for this period.<br>Add your first transaction!</div>';
+ }else{
+  $("transactions").innerHTML=visible.map(t=>{
+   const isIncome=t.type==="income";
+   const dateText=formatDate(new Date(t.date+"T00:00:00"));
+   return `<div class="row"><div class="row-info"><div class="icon">${isIncome?"↙":"↗"}</div><div><div class="transaction-name">${escapeHTML(t.title)}</div><div class="transaction-meta">${escapeHTML(t.category)} · ${dateText}</div></div></div><div style="text-align:right"><div class="transaction-name ${isIncome?"green":"red"}">${isIncome?"+":"−"} ${money(t.amount)}</div><button class="delete" data-id="${t.id}">Delete</button></div></div>`;
+  }).join("");
+ }
+ $("showAll").textContent=showAll?"Show Less":"Show All";
+}
+
+// INCOME / EXPENSE BUTTONS
+$("expenseBtn").onclick=()=>{
+ type="expense";$("expenseBtn").classList.add("selected");$("incomeBtn").classList.remove("selected");updateCategories();
+};
+$("incomeBtn").onclick=()=>{
+ type="income";$("incomeBtn").classList.add("selected");$("expenseBtn").classList.remove("selected");updateCategories();
+};
+
+// ADD TRANSACTION
+$("form").addEventListener("submit",e=>{
+ e.preventDefault();
+ const title=$("title").value.trim(),amount=Number($("amount").value),category=$("category").value,date=$("date").value;
+ if(!title||!Number.isFinite(amount)||amount<=0||!date)return;
+ data.push({id:Date.now(),title,amount:Math.round(amount*100)/100,category,date,type});
+ save();fillYears();
+ const d=new Date(date+"T00:00:00");
+ $("mode").value="month";$("month").value=d.getMonth();$("year").value=d.getFullYear();updateFilters();
+ $("form").reset();$("date").value=today;
+ type="expense";$("expenseBtn").classList.add("selected");$("incomeBtn").classList.remove("selected");updateCategories();
+ $("message").textContent="Transaction saved successfully!";
+ render();
+});
+
+// DELETE TRANSACTION
+$("transactions").addEventListener("click",e=>{
+ const btn=e.target.closest("[data-id]");
+ if(!btn)return;
+ if(!confirm("Delete this transaction?"))return;
+ data=data.filter(t=>t.id!==Number(btn.dataset.id));save();fillYears();render();
+});
+$("showAll").onclick=()=>{showAll=!showAll;render()};
+
+function updateFilters(){
+ const mode=$("mode").value;
+ $("month").hidden=mode!=="month";
+ $("year").hidden=mode==="custom";
+ $("customDates").hidden=mode!=="custom";
+}
+["mode","month","year","start","end"].forEach(id=>{
+ $(id).addEventListener("change",()=>{showAll=false;updateFilters();render()});
+});
+
+// SAVINGS
+function savingsBalance(){
+ return savings.reduce((total,item)=>total+(item.type==="deposit"?Number(item.amount):-Number(item.amount)),0);
+}
+function renderSavings(){
+ const total=savingsBalance();
+ const progress=savingsGoal>0?Math.min(100,(total/savingsGoal)*100):0;
+ $("totalSavings").textContent=money(total);
+ $("goalDisplay").textContent=money(savingsGoal);
+ $("goalBar").style.width=progress+"%";
+ $("goalText").textContent=savingsGoal>0?`${progress.toFixed(1)}% completed · ${money(Math.max(0,savingsGoal-total))} remaining`:"Set your savings goal to get started.";
+
+ const sorted=[...savings].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ if(!sorted.length){
+  $("savingsHistory").innerHTML='<div class="empty">No savings records yet.<br>Add your first deposit!</div>';
+ }else{
+  $("savingsHistory").innerHTML=sorted.map(item=>{
+   const deposit=item.type==="deposit";
+   const dateText=formatDate(new Date(item.date+"T00:00:00"));
+   return `<div class="row"><div><div class="transaction-name">${escapeHTML(item.title)}</div><div class="transaction-meta">${dateText} · ${deposit?"Deposit":"Withdrawal"}</div></div><div style="text-align:right"><div class="transaction-name ${deposit?"green":"red"}">${deposit?"+":"−"} ${money(item.amount)}</div><button class="delete" data-savings-id="${item.id}">Delete</button></div></div>`;
+  }).join("");
+ }
+}
+
+$("depositBtn").onclick=()=>{
+ savingsType="deposit";$("depositBtn").classList.add("selected");$("withdrawBtn").classList.remove("selected");
+};
+$("withdrawBtn").onclick=()=>{
+ savingsType="withdraw";$("withdrawBtn").classList.add("selected");$("depositBtn").classList.remove("selected");
+};
+
+$("savingsForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const title=$("savingsTitle").value.trim(),amount=Number($("savingsAmount").value),date=$("savingsDate").value;
+ if(!title||!Number.isFinite(amount)||amount<=0||!date)return;
+ if(savingsType==="withdraw"&&amount>savingsBalance()){
+  $("savingsMessage").textContent="Insufficient savings balance!";return;
+ }
+ savings.push({id:Date.now(),title,amount:Math.round(amount*100)/100,date,type:savingsType});
+ saveSavings();$("savingsForm").reset();$("savingsDate").value=today;
+ $("savingsMessage").textContent="Savings transaction saved!";renderSavings();
+});
+
+$("goalForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const goal=Number($("goalAmount").value);
+ if(!Number.isFinite(goal)||goal<=0)return;
+ savingsGoal=goal;saveSavings();$("goalForm").reset();renderSavings();
+});
+
+$("savingsHistory").addEventListener("click",e=>{
+ const btn=e.target.closest("[data-savings-id]");
+ if(!btn)return;
+ const id=Number(btn.dataset.savingsId);
+ if(!confirm("Delete this savings record?"))return;
+ savings=savings.filter(t=>t.id!==id);saveSavings();renderSavings();
+});
+
+// INITIALIZE
+updateNameDisplay();
+updateGreeting();
+updateCategories();
+updateFilters();
+render();
+renderSavings();
+</script>
+</body>
+</html>
